@@ -61,7 +61,7 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** No explicit origin allowlist.
 - **Impact:** Untrusted browser origins may be allowed to make credentialed cross-origin requests, subject to browser/authentication details.
 - **Proposed fix:** Allow only configured CLIENT_URL origins; confirm credentials are required.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Test allowed/disallowed origins, preflight and credential behaviour.
 - **Status:** Needs follow-up — source weakness confirmed; exploitability not verified.
 - **Existing issue:** https://github.com/AlkaRaikwar/TaskFlow/issues/1
@@ -76,9 +76,9 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** No consistent async rejection wrapper.
 - **Impact:** Async failures may not return the intended JSON 500 response.
 - **Proposed fix:** Add a reusable async wrapper that catches and forwards errors, or use try/catch with next(error).
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Test rejected handlers reach central error middleware.
-- **Status:** Confirmed by static review; runtime test pending.
+- **Status:** Fixed in source; runtime regression test pending.
 - **Existing issue:** https://github.com/AlkaRaikwar/TaskFlow/issues/1
 
 ### SV-003 — Missing JSON 404 handler
@@ -91,7 +91,7 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** Custom 404 middleware is absent.
 - **Impact:** Express default 404 may not match the API JSON error format.
 - **Proposed fix:** Add JSON 404 middleware after routes and before error middleware.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Unknown API route returns 404 JSON.
 - **Status:** Confirmed by static review; runtime test pending.
 - **Existing issue:** https://github.com/AlkaRaikwar/TaskFlow/issues/1
@@ -106,7 +106,7 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** Required configuration is not validated first.
 - **Impact:** Misconfiguration produces a less actionable startup failure.
 - **Proposed fix:** Validate required variables, log a clear configuration error and exit.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Start with valid and missing configuration.
 - **Status:** Confirmed by static review; runtime test pending.
 - **Existing issue:** https://github.com/AlkaRaikwar/TaskFlow/issues/1
@@ -121,9 +121,9 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** Authentication is present, resource-level authorization is missing.
 - **Impact:** Another user's project may be modified/deleted if its ID is known.
 - **Proposed fix:** Enforce owner/admin authorization in the query or before mutation.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Cross-user tests for owner, member, unrelated user and admin.
-- **Status:** Confirmed source gap; runtime reproduction pending.
+- **Status:** Fixed in source; live cross-account verification pending.
 
 ### SV-006 — Tasks are not scoped to projects accessible by the user
 - **Category:** Security | **Severity:** Critical
@@ -135,9 +135,9 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** protect authenticates but controllers omit object-level authorization.
 - **Impact:** Cross-project task/comment data may be disclosed, changed or deleted.
 - **Proposed fix:** Scope every task/comment operation through projects accessible to req.user; verify assignee/member permissions.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Cross-user list/detail/update/delete/comment tests.
-- **Status:** Confirmed source gap; runtime exploit test pending.
+- **Status:** Fixed in source; live authorization verification pending.
 
 ### SV-007 — Update endpoints allow mass assignment
 - **Category:** Security | **Severity:** High
@@ -149,9 +149,9 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** No field allowlist or role-aware update validation.
 - **Impact:** Ownership, membership, project association or task attribution may be changed.
 - **Proposed fix:** Explicitly pick allowed fields and combine with resource authorization.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Permitted/forbidden-field update tests.
-- **Status:** Confirmed source gap; runtime test pending.
+- **Status:** Fixed in source; runtime test pending.
 
 ### SV-008 — Task creation does not validate project/assignee membership
 - **Category:** Security | **Severity:** High
@@ -163,9 +163,9 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** References are accepted without authorization validation.
 - **Impact:** Tasks may be injected into unrelated projects or assigned to unrelated users.
 - **Proposed fix:** Verify project existence, requester membership/ownership and assignee membership.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Test valid member, unrelated user, nonexistent project and invalid assignee.
-- **Status:** Confirmed source gap; runtime test pending.
+- **Status:** Fixed in source; runtime test pending.
 
 ### SV-009 — Comment handlers do not verify task existence/access
 - **Category:** Bug | **Severity:** High
@@ -177,9 +177,9 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** Task existence and authorization checks are absent.
 - **Impact:** Dangling comments and cross-project comment disclosure may occur.
 - **Proposed fix:** Load task, verify existence, authorize through its project, then operate on comments.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Tests for nonexistent, accessible and inaccessible task IDs.
-- **Status:** Confirmed source gap; runtime test pending.
+- **Status:** Fixed in source; runtime test pending.
 
 ### SV-010 — Project deletion leaves dependent tasks/comments
 - **Category:** Bug | **Severity:** Medium
@@ -191,9 +191,9 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** No cascade/soft-delete policy.
 - **Impact:** Orphan records remain and may appear in unscoped queries.
 - **Proposed fix:** Implement a consistent cascade or soft-delete policy, preferably transactionally.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Assert dependent records follow the selected policy after project deletion.
-- **Status:** Confirmed source gap; runtime test pending.
+- **Status:** Fixed in source; runtime test pending.
 
 ### SV-011 — Task search accepts unescaped regex input
 - **Category:** Performance | **Severity:** Medium
@@ -205,9 +205,9 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** Search is treated as regex rather than literal text.
 - **Impact:** Unexpected matches and potentially expensive queries.
 - **Proposed fix:** Escape regex metacharacters, cap input length and consider indexed search.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Test metacharacters, maximum length and query latency.
-- **Status:** Needs follow-up — unsafe construction confirmed; practical performance impact not measured.
+- **Status:** Fixed in source; query performance measurement still needs follow-up.
 
 ### SV-012 — Auth routes have no visible rate limiting
 - **Category:** Security | **Severity:** Medium
@@ -219,9 +219,9 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** Authentication endpoints have no request throttling.
 - **Impact:** Password guessing and automated registration may be easier if exposed.
 - **Proposed fix:** Add per-IP/account rate limits and monitoring.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Confirm repeated login attempts are throttled.
-- **Status:** Confirmed source gap; deployment exposure not assessed.
+- **Status:** Fixed in source; production-scale limiter verification pending.
 
 ### SV-013 — Login session is not restored after refresh
 - **Category:** Bug | **Severity:** Medium
@@ -233,9 +233,9 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** Token persistence has no matching user-state restoration.
 - **Impact:** User must log in again after refresh.
 - **Proposed fix:** Add protected current-user endpoint, hydrate user on startup, clear invalid/expired token.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Refresh with valid, expired and absent token.
-- **Status:** Confirmed source gap; browser test pending.
+- **Status:** Fixed in source; browser refresh workflow pending.
 
 ### SV-014 — API base URL is hard-coded
 - **Category:** Missing Feature | **Severity:** Medium
@@ -247,19 +247,19 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - **Root cause:** No Vite environment variable or relative proxy configuration.
 - **Impact:** Staging/production deployment requires source edits.
 - **Proposed fix:** Use VITE_API_BASE_URL with documented local default or relative proxy URL.
-- **Implemented fix:** None.
+- **Implemented fix:** Implemented in source; see docs/RECTIFICATION_REPORT.md.
 - **Verification:** Build/run with local and alternate API URLs.
-- **Status:** Confirmed source gap; alternate deployment test pending.
+- **Status:** Fixed in source; alternate deployment build test pending.
 
 ## Other observations (not promoted to confirmed findings)
 
-- auth middleware catches all failures and responds 401 “Invalid token”; distinguish JWT errors from database/service failures with targeted tests.
+- Auth middleware now distinguishes JWT validation failures from database/service errors; add a database-outage integration test.
 - authController returns raw error.message in 500 responses; review potential internal detail leakage.
-- Registration checks only presence of name/email/password; format/strength requirements need product specification.
+- Registration now normalizes/validates email and enforces an 8–128 character password length.
 - Login email field is text rather than type=email (usability improvement).
 - React StrictMode may invoke Dashboard's mount effect twice in development; verify duplicate requests.
-- Dashboard counts tasks created by current user, while task list is global; confirm intended metric scope.
-- seed.js deletes all User/Project/Task/Comment documents in the configured database. This is destructive by design for disposable training DB; add a database/environment guard to reduce accidental data loss.
+- Dashboard and task list now use the user's accessible-project scope.
+- seed.js remains destructive, but now requires ALLOW_DESTRUCTIVE_SEED=true and a TaskFlow training/test database URI.
 - adminOnly is exported but unused; no admin-only feature is specified in supplied feature list.
 - No clear import/export mismatch found. Models contain basic required/enum constraints. CSS has a responsive breakpoint.
 
