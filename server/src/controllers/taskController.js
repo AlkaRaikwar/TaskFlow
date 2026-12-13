@@ -8,9 +8,12 @@ const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export async function listTasks(req, res) {
   // BUG FIX SV-006: Task list is restricted to projects visible to the signed-in user.
   const projects = await accessibleProjects(req.user._id);
-  const filter = { project: { $in: projects.map((project) => project._id) } };
+  const accessibleProjectIds = projects.map((project) => project._id);
+  const filter = { project: { $in: accessibleProjectIds } };
   if (req.query.project) {
     if (!mongoose.isValidObjectId(req.query.project)) return res.status(400).json({ message: "Invalid project id" });
+    // Keep the requested project constrained by the accessible-project allowlist.
+    if (!accessibleProjectIds.some((id) => id.equals(req.query.project))) return res.status(403).json({ message: "Project access denied" });
     filter.project = req.query.project;
   }
   if (req.query.status) filter.status = req.query.status;
