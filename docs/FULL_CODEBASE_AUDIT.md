@@ -302,3 +302,12 @@ All findings use the requested fields: Issue ID, Category, Title, Severity, Affe
 - Findings are based on static evidence; runtime exploitability, DB behaviour and deployment configuration are not verified.
 - No source files were changed and no fixes are claimed as implemented.
 - The supplied README states this is a local training project and warns against public deployment/production data. Follow that warning.
+
+
+## Rectification update — 2026-12-14
+
+Source remediations for SV-001 through SV-014 have now been implemented in the repository. Changed code contains nearby BUG FIX SV-XXX comments explaining the bug category and correction. The buggy logic was replaced, not merely commented out. See docs/RECTIFICATION_REPORT.md for the change map.
+
+Four dependency-free automated middleware tests passed (4/4), and all server JavaScript files passed node --check. Client dependency installation timed out, so the client production build was not run. MongoDB integration, browser, CORS preflight, and live cross-account authorization tests remain pending. No penetration-test certification is claimed.
+
+Supporting reports: ARCHITECTURE_REPORT.md, MISSING_FEATURES_REPORT.md, SECURITY_REPORT.md, PERFORMANCE_REPORT.md, RECTIFICATION_REPORT.md, TEST_EVIDENCE.md, AI_INTERACTION_LOG.md. The final browser/database demo remains unchecked in the student checklist.
